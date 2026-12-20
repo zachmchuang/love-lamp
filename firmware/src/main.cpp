@@ -484,10 +484,15 @@ void setup() {
 
   wm.setWiFiAutoReconnect(true);
   wm.setConnectRetries(3);
+  // autoConnect would otherwise open a blocking portal on failure and setup()
+  // would never return; the portal is opened by triple-tap instead.
+  wm.setEnableConfigPortal(false);
 
   if (wifiIsConfigured()) {
     WiFi.mode(WIFI_STA);
-    wm.autoConnect(PORTAL_SSID);
+    if (!wm.autoConnect(PORTAL_SSID)) {
+      pulseColorTwice(CRGB::Red);
+    }
     bootReadyFlashPending = true;
   } else {
     pulseColorTwice(CRGB::Red);
